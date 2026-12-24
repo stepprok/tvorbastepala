@@ -76,7 +76,6 @@ figcaption{padding:14px 18px;font-weight:600}
 #box img{max-width:94vw;max-height:92vh;border-radius:14px;animation:enter .4s}
 footer{text-align:center;color:var(--mut);padding:60px 20px}
 .broken{min-height:160px;background:repeating-linear-gradient(45deg,#16213b 0 14px,#1d2b4d 14px 28px)}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1;translate:0;scale:1}.bus{left:40%}}
 
 :root{--bg:#14171a;--card:#1d2226;--txt:#f1f0ea;--mut:#b4b8b6;--a:#f5b700;--b:#2e9e47;--c:#8ec5ff}
 h1,h2{text-transform:uppercase;letter-spacing:.02em}
@@ -111,7 +110,25 @@ nav a.on,#bar{background:var(--a)}
 #wipe.go{visibility:visible}
 #wipe.go img{animation:pass .9s cubic-bezier(.4,.2,.6,.8) both}
 @keyframes pass{to{left:-950px}}
-@media (prefers-reduced-motion:reduce){#wipe{display:none}}
+
+.reveal{translate:0 110px;scale:.8}
+.grid .reveal:nth-child(3n+1){translate:-140px 40px;rotate:-6deg}
+.grid .reveal:nth-child(3n+3){translate:140px 40px;rotate:6deg}
+.grid .reveal.in,.reveal.in{translate:0 0;rotate:0deg;scale:1}
+.reveal{transition:opacity .9s,translate .9s cubic-bezier(.2,1.4,.4,1),rotate .9s,scale .9s,transform .15s}
+h1 span{animation:flap .5s both ease-out,wave 3s ease-in-out infinite}
+@keyframes wave{0%,70%,100%{translate:0 0;color:var(--txt)}80%{translate:0 -14px;color:var(--a)}}
+.frame .shot{animation:zoom 9s ease-in-out infinite alternate}
+@keyframes zoom{to{scale:1.12}}
+h2.in:after{animation:line 1s both}
+@keyframes line{from{width:0}to{width:70px}}
+.board a span:last-child{animation:blink 1.4s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.25}}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;top:0;bottom:0;width:40px;background:#fff8;transform:skewX(-20deg);animation:gleam 2.2s infinite}
+@keyframes gleam{from{left:-60px}60%,to{left:120%}}
+nav a{animation:navin .6s both}nav a:nth-child(2){animation-delay:.1s}nav a:nth-child(3){animation-delay:.2s}nav a:nth-child(4){animation-delay:.3s}
+@keyframes navin{from{opacity:0;translate:0 -60px}}
 </style>
 </head>
 <body>
@@ -254,7 +271,7 @@ nav a.on,#bar{background:var(--a)}
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm=false;
 
 $$('img[data-id]').forEach(i=>{i.referrerPolicy='no-referrer';i.onerror=()=>i.classList.add('broken');i.src='https://sites.google.com/sitesv-images-rt/'+i.dataset.id+'=w1280'});
 
@@ -269,10 +286,11 @@ addEventListener('hashchange',()=>{const w=$('#wipe');w.classList.remove('go');v
 $$('h1').forEach(h=>{const t=h.textContent;h.setAttribute('aria-label',t);h.innerHTML=t.split(' ').map((w,n)=>'<i style="font-style:normal;white-space:nowrap;display:inline-block">'+[...w].map((c,k)=>`<span aria-hidden="true" style="animation-delay:${(n*5+k)*.06}s,0s">${c}</span>`).join('')+'</i>').join(' ')});
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
-$$('.reveal').forEach(e=>io.observe(e));
+$$('.reveal,h2').forEach(e=>io.observe(e));
 
 function route(){const id=location.hash.slice(1),p=document.getElementById(id)||$('#domov');
 $$('.page').forEach(s=>s.classList.toggle('on',s===p));
+p.querySelectorAll('.reveal,h2').forEach(e=>{e.classList.remove('in');io.unobserve(e);setTimeout(()=>io.observe(e),350)});
 $$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+p.id));scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 
